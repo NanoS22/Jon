@@ -396,5 +396,6 @@ button:active {
 }
 
 .jja {
-  color: #00FFFB;
+  background-color: #00FFFB;
+  border-radius: 12px;
 }
