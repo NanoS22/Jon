@@ -1,5 +1,6 @@
 * {
   -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
 }
 
 :root {
@@ -46,10 +47,21 @@ body {
 }
 
 .sosmed a:hover {
-  transform: translateY(-3px);
+ 
 }
 
 .sosmed .ig:hover { color: #E4405F; }
 .sosmed .dc:hover { color: #5865F2; }
 .sosmed .tg:hover { color: #26A5E4; }
 .sosmed .th:hover { color: #888; }
+
+.sosmed a:active {
+  animation: tekan .3s ease;
+}
+
+@keyframes tekan {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(0.8); }
+  70%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
