@@ -1,3 +1,7 @@
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 :root {
   color-scheme: light dark;
   --bg: #fff;
@@ -26,3 +30,26 @@ body {
   font-family: arial rounded mt bold;
   text-align: center;
 }
+
+.sosmed {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.sosmed a {
+  color: var(--teks);
+  font-size: 32px;
+  text-decoration: none;
+  transition: color .2s, transform .2s;
+}
+
+.sosmed a:hover {
+  transform: translateY(-3px);
+}
+
+.sosmed .ig:hover { color: #E4405F; }
+.sosmed .dc:hover { color: #5865F2; }
+.sosmed .tg:hover { color: #26A5E4; }
+.sosmed .th:hover { color: #888; }
