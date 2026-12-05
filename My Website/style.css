@@ -1,4 +1,28 @@
-button {
-  background: #222;
-  color: white;
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --teks: #000;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000;
+    --teks: #fff;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--teks);
+}
+
+.foto {
+  width: 512px;
+  border-radius: 999px;
+  display: block;
+  margin: auto;
+}
+
+.nama {
+  font-family: arial rounded mt bold;
+  text-align: center;
 }
