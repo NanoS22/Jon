@@ -1,136 +1,14 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jon</title>
+  <title>JonWeb</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-  <body ontouchstart="">
-    <div>
-      <picture>
-        <source srcset="foto-gelap.png" media="(prefers-color-scheme: dark)" class="foto"/>
-        <img src="foto-terang.png" alt="" class="foto"/>
-      </picture>
-    </div>
-  <div>
-    <header class="bar">
-      <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
-      </button>
-      <a href="#" class="troli" aria-label="Keranjang">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none"
-         stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="9" cy="21" r="1"></circle>
-        <circle cx="20" cy="21" r="1"></circle>
-        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-      </svg>
-      <span class="jumlah">0</span>
-      </a>
-      <strong></strong>
-    </header>
-    <form class="cari" role="search" onsubmit="return false">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none"
-       stroke="currentColor" stroke-width="2"
-       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7"></circle>
-      <path d="M21 21l-4.3-4.3"></path>
-    </svg>
-    <input type="search" id="cari" placeholder="Cari produk" aria-label="Cari">
-</form>
-    <div class="tirai" id="tirai"></div>
-    <nav class="menu" id="menu">
-      <h4>Account & Lists</h4>
-      <a href="#">Switch Account</a>
-      <a href="#">Sign Out</a>
-      <a href="#">Your Orders</a>
-      <a href="#">Your Account</a>
-      <a href="#">Business Essential</a>
-    </nav>
-  </div>
-
-  
-<script>
-    // ===== Elemen =====
-  var burger = document.getElementById("burger");
-  var menu = document.getElementById("menu");
-  var tirai = document.getElementById("tirai");
-  var troli = document.querySelector(".troli");
-  var foto = document.querySelector("img.foto");
-  var cari = document.querySelector(".cari");
-
-    // ===== Buka / tutup menu =====
-  function ubah(buka) {
-    menu.classList.toggle("buka", buka);
-    burger.classList.toggle("buka", buka);
-    tirai.classList.toggle("buka", buka);
-    burger.setAttribute("aria-expanded", buka);
-  }
-
-  burger.addEventListener("click", function () {
-    ubah(!menu.classList.contains("buka"));
-  });
-
-  tirai.addEventListener("click", function () {
-    ubah(false);
-  });
-
-    // ===== Geser untuk buka / tutup menu =====
-  var mulaiX = 0, mulaiY = 0;
-
-  document.addEventListener("touchstart", function (e) {
-      mulaiX = e.touches[0].clientX;
-      mulaiY = e.touches[0].clientY;
-      }, { passive: true });
-
-  document.addEventListener("touchend", function (e) {
-      var dx = e.changedTouches[0].clientX - mulaiX;
-      var dy = e.changedTouches[0].clientY - mulaiY;
-
-      // abaikan geseran pendek atau yang dominan atas-bawah
-      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-
-      var terbuka = menu.classList.contains("buka");
-
-      if (dx > 0 && !terbuka && mulaiX < window.innerWidth * 0.3) {
-        ubah(true);
-      } 
-      else if (dx < 0 && terbuka) {
-        ubah(false);   // geser kiri: tutup
-      }
-    }, 
-    { passive: true });
-
-  var posisiTerakhir = window.scrollY;
-  var elemenGulir = [burger, troli, foto];
-
-  function sembunyikan(sembunyi) {
-    elemenGulir.forEach(function (el) {
-      el.classList.toggle("sembunyi", sembunyi);
-    });
-    cari.classList.toggle("tengah", sembunyi);
-  }
-
-  window.addEventListener("scroll", function () {
-      var sekarang = window.scrollY;
-      var selisih = sekarang - posisiTerakhir;
-
-      if (menu.classList.contains("buka") || Math.abs(selisih) < 0) return;
-
-      if (selisih > 0 && sekarang > 60) {
-        sembunyikan(true);
-      } 
-      else if (selisih < 0) {
-        sembunyikan(false);
-      }
-
-      posisiTerakhir = sekarang;
-    }, { passive: true });
-</script>
+<body>
+  <p class="jon">jon</p>
 </body>
 
 </html>
