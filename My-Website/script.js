@@ -69,16 +69,22 @@ function render() {
     : '<div class="empty">Belum ada pengeluaran di bulan ini</div>';
 }
 
+// Format titik otomatis saat mengetik nominal
+$("amt").addEventListener("input", () => {
+  const digits = $("amt").value.replace(/\D/g, "");
+  $("amt").value = digits ? Number(digits).toLocaleString("id-ID") : "";
+});
+
 // Tambah pengeluaran
 $("add").onclick = () => {
-  const amt = parseFloat($("amt").value);
-  const date = $("date").value;
-
-  if (!date || !(amt > 0)) {
-    $("err").textContent = "Isi tanggal dan jumlah yang valid.";
-    return;
-  }
-  $("err").textContent = "";
+    const amt = Number($("amt").value.replace(/\./g, ""));
+    const date = $("date").value;
+    
+    if (!date || !(amt > 0)) {
+      $("err").textContent = "Isi tanggal dan jumlah yang valid.";
+      return;
+    }
+    $("err").textContent = "";
 
   data.push({
     id: Date.now(),
