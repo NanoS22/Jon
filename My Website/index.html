@@ -1,45 +1,54 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JonWeb</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<title>Catatan Pengeluaran Bulanan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-  <div>
-    <picture>
-      <source
-        srcset="jon1.jpeg"
-        media="(prefers-color-scheme: dark)">
+<main>
+  <h1>Catatan Pengeluaran</h1>
 
-      <img src="jon.jpeg" alt="Foto" class="foto">
-    </picture>
-    <h1 class="nama">Krsn_yyy</h1>
-
-    <nav class="sosmed">
-      <a href="" target="_blank" rel="noopener" aria-label="Instagram" class="ig">
-        <i class="fa-brands fa-instagram"></i>
-      </a>
-      <a href="" target="_blank" rel="noopener" aria-label="Discord" class="dc">
-        <i class="fa-brands fa-discord"></i>
-      </a>
-      <a href="" target="_blank" rel="noopener" aria-label="Telegram" class="tg">
-        <i class="fa-brands fa-telegram"></i>
-      </a>
-      <a href="" target="_blank" rel="noopener" aria-label="X" class="x">
-        <i class="fa-brands fa-x-twitter"></i>
-      </a>
-      <a href="" target="_blank" rel="noopener" aria-label="Threads" class="th">
-        <i class="fa-brands fa-threads"></i>
-      </a>
-    </nav>
+  <div class="card">
+    <div class="nav">
+      <button id="prev" aria-label="Bulan sebelumnya">‹</button>
+      <b id="mon"></b>
+      <button id="next" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <div class="total" id="total">Rp0</div>
+    <div class="sub" id="cnt"></div>
   </div>
-  
-  <script src="script.js"></script>
-</body>
 
+  <div class="card">
+    <div class="grid">
+      <input id="date" type="date" class="full">
+      <select id="cat">
+        <option>Makan</option>
+        <option>Transportasi</option>
+        <option>Belanja</option>
+        <option>Tagihan</option>
+        <option>Hiburan</option>
+        <option>Kesehatan</option>
+        <option>Lainnya</option>
+      </select>
+      <input id="amt" type="number" inputmode="numeric" min="0" placeholder="Jumlah (Rp)">
+      <input id="note" class="full" placeholder="Keterangan (opsional)">
+      <button class="pri full" id="add">Tambah pengeluaran</button>
+    </div>
+    <div class="sub err" id="err"></div>
+  </div>
+
+  <div class="card">
+    <b>Per kategori</b>
+    <div id="cats"></div>
+  </div>
+
+  <div class="card">
+    <b>Riwayat</b>
+    <div id="list"></div>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
 </html>
