@@ -103,7 +103,14 @@ $("add").onclick = () => {
 $("list").onclick = (e) => {
   const btn = e.target.closest(".x");
   if (!btn) return;
-  data = data.filter((d) => d.id !== +btn.dataset.id);
+  
+  const id = +btn.dataset.id;
+  const item = data.find((d) => d.id === id);
+  const nama = item ? (item.note || item.cat) + " (" + rp(item.amt) + ")" : "catatan ini";
+  
+  if (!confirm("Hapus " + nama + "?")) return;
+  
+  data = data.filter((d) => d.id !== id);
   simpan();
   render();
 };
