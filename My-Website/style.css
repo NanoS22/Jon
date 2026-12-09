@@ -39,7 +39,7 @@ h1 { font-size: 20px; margin: 4px 0 14px; }
 .card {
   background: var(--card);
   border: 1px solid var(--bd);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 14px;
   margin-bottom: 12px;
 }
@@ -57,7 +57,7 @@ input, select, button {
   color: var(--tx);
   background: var(--bg);
   border: 1px solid var(--bd);
-  border-radius: 10px;
+  border-radius: 16px;
   padding: 10px;
   min-width: 0;
 }
@@ -69,7 +69,7 @@ button.pri { background: var(--ac); color: #fff; border-color: var(--ac); font-w
 
 #cats, #list { margin-top: 8px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-.bar { height: 8px; border-radius: 4px; background: var(--ac2); overflow: hidden; margin: 4px 0 10px; }
+.bar { height: 8px; border-radius: 16px; background: var(--ac2); overflow: hidden; margin: 4px 0 10px; }
 .bar i { display: block; height: 100%; background: var(--ac); }
 
 .item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--bd); }
