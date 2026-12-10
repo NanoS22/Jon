@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Catatan Pengeluaran Bulanan</title>
+<title>Catatan Keuangan Bulanan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>Catatan Pengeluaran</h1>
+  <h1>Catatan Keuangan</h1>
 
   <div class="card">
     <div class="nav">
@@ -16,22 +16,23 @@
       <b id="mon"></b>
       <button id="next" aria-label="Bulan berikutnya">›</button>
     </div>
+    <div class="sub">Saldo bulan ini</div>
     <div class="total" id="total">Rp0</div>
+    <div class="split">
+      <div><div class="sub">Pemasukan</div><div class="in" id="tin">Rp0</div></div>
+      <div><div class="sub">Pengeluaran</div><div class="out" id="tout">Rp0</div></div>
+    </div>
     <div class="sub" id="cnt"></div>
   </div>
 
   <div class="card">
     <div class="grid">
+      <div class="seg full" role="group" aria-label="Jenis transaksi">
+        <button type="button" id="t-out" class="on">Pengeluaran</button>
+        <button type="button" id="t-in">Pemasukan</button>
+      </div>
       <input id="date" type="date" class="full">
-      <select id="cat">
-        <option>Makan</option>
-        <option>Transportasi</option>
-        <option>Belanja</option>
-        <option>Tagihan</option>
-        <option>Hiburan</option>
-        <option>Kesehatan</option>
-        <option>Lainnya</option>
-      </select>
+      <select id="cat"></select>
       <input id="amt" type="text" inputmode="numeric" placeholder="Nominal">
       <input id="note" class="full" placeholder="Keterangan (opsional)">
       <button class="pri full" id="add">Tambah pengeluaran</button>

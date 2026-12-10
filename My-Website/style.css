@@ -8,6 +8,7 @@
   --ac: #0f7b5f;
   --ac2: #e3f3ee;
   --dg: #c0392b;
+  --dg2: #f8e4e1;
 }
 
 /* Otomatis mengikuti mode gelap perangkat */
@@ -21,6 +22,7 @@
     --ac: #3fbf9a;
     --ac2: #1d3029;
     --dg: #ef7a6c;
+    --dg2: #3a2420;
   }
 }
 
@@ -57,7 +59,7 @@ input, select, button {
   color: var(--tx);
   background: var(--bg);
   border: 1px solid var(--bd);
-  border-radius: 16px;
+  border-radius: 999px;
   padding: 10px;
   min-width: 0;
 }
@@ -69,7 +71,7 @@ button.pri { background: var(--ac); color: #fff; border-color: var(--ac); font-w
 
 #cats, #list { margin-top: 8px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-.bar { height: 8px; border-radius: 16px; background: var(--ac2); overflow: hidden; margin: 4px 0 10px; }
+.bar { height: 8px; border-radius: 999px; background: var(--ac2); overflow: hidden; margin: 4px 0 10px; }
 .bar i { display: block; height: 100%; background: var(--ac); }
 
 .item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--bd); }
@@ -79,3 +81,18 @@ button.pri { background: var(--ac); color: #fff; border-color: var(--ac); font-w
 .item .x { border: 0; background: none; color: var(--dg); font-size: 18px; padding: 6px; }
 .amt { font-weight: 600; white-space: nowrap; }
 .empty { color: var(--mut); text-align: center; padding: 14px 0; }
+
+/* Pemasukan & pengeluaran */
+.total.neg { color: var(--dg); }
+.split { display: flex; gap: 24px; margin: 10px 0 8px; }
+.split .in, .amt.in { color: var(--ac); font-weight: 600; }
+.split .out { color: var(--dg); font-weight: 600; }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--bd); border-radius: 999px; background: var(--bg); }
+.seg button { border: 0; background: none; color: var(--mut); font-weight: 600; }
+.seg button.on { background: var(--card); color: var(--tx); box-shadow: 0 0 0 1px var(--bd); }
+
+.grp { color: var(--mut); font-size: 13px; margin: 12px 0 6px; }
+.grp:first-child { margin-top: 8px; }
+.bar.out { background: var(--dg2); }
+.bar.out i { background: var(--dg); }
