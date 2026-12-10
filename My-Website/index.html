@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Catatan Keuangan Bulanan</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <h1>Catatan Keuangan</h1>
+
+  <div class="card">
+    <div class="sub">Total saldo tersisa (semua bulan)</div>
+    <div class="sisa" id="sisa">Rp0</div>
+  </div>
 
   <div class="card">
     <div class="nav">
@@ -27,7 +32,8 @@
 
   <div class="card">
     <div class="grid">
-      <div class="seg full" role="group" aria-label="Jenis transaksi">
+      <div class="seg full" id="seg" role="group" aria-label="Jenis transaksi">
+        <i class="pill"></i>
         <button type="button" id="t-out" class="on">Pengeluaran</button>
         <button type="button" id="t-in">Pemasukan</button>
       </div>
@@ -35,7 +41,7 @@
       <select id="cat"></select>
       <input id="amt" type="text" inputmode="numeric" placeholder="Nominal">
       <input id="note" class="full" placeholder="Keterangan (opsional)">
-      <button class="pri full" id="add">Tambah pengeluaran</button>
+      <button class="pri full out" id="add">Tambah pengeluaran</button>
     </div>
     <div class="sub err" id="err"></div>
   </div>
