@@ -73,7 +73,7 @@ h1 { font-size: 20px; margin: 4px 0 14px; }
   from { opacity: 0; transform: translateY(18px) scale(.98); }
   to   { opacity: 1; transform: none; }
 }
-main > h1, main > .card { animation: naik .7s var(--ease) both; }
+main > h1, main > .card { animation: naik 1s var(--ease) both; }
 main > .card:nth-of-type(1) { animation-delay: .06s; }
 main > .card:nth-of-type(2) { animation-delay: .12s; }
 main > .card:nth-of-type(3) { animation-delay: .18s; }
@@ -83,8 +83,8 @@ main > .card:nth-of-type(5) { animation-delay: .30s; }
 /* ---------- Geser konten saat ganti bulan ---------- */
 @keyframes dariKanan { from { opacity: 0; transform: translateX(28px); }  to { opacity: 1; transform: none; } }
 @keyframes dariKiri  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-.dari-kanan { animation: dariKanan .5s var(--ease) both; }
-.dari-kiri  { animation: dariKiri  .5s var(--ease) both; }
+.dari-kanan { animation: dariKanan .8s var(--ease) both; }
+.dari-kiri  { animation: dariKiri  .8s var(--ease) both; }
 
 .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .nav button {
@@ -101,7 +101,7 @@ main > .card:nth-of-type(5) { animation-delay: .30s; }
   font-weight: 700;
   color: var(--ac);
   font-variant-numeric: tabular-nums;
-  transition: color .35s;
+  transition: color 1s;
 }
 .total { margin-top: 6px; }
 .sisa { margin-top: 2px; }
@@ -131,7 +131,7 @@ input, select, button {
   min-width: 0;
   touch-action: manipulation;
 }
-input, select { transition: border-color .25s, box-shadow .25s; }
+input, select { transition: border-color .8s, box-shadow .8s; }
 input:focus, select:focus {
   outline: none;
   border-color: var(--ac);
@@ -141,11 +141,11 @@ input:focus, select:focus {
 /* Tombol: menyusut saat disentuh, memantul saat dilepas */
 button {
   cursor: pointer;
-  transition: transform .5s var(--spring), background-color .3s, border-color .3s, color .3s;
+  transition: transform 1s var(--spring), background-color .3s, border-color .3s, color .3s;
 }
 button:active {
   transform: scale(.95);
-  transition: transform .12s var(--ease), background-color .3s, border-color .3s, color .3s;
+  transition: transform .5s var(--ease), background-color .3s, border-color .3s, color .3s;
 }
 
 button.pri { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 600; }
@@ -172,14 +172,14 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
   border-radius: 999px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--bd), 0 2px 6px rgba(0, 0, 0, .08);
-  transition: transform .6s var(--spring);
+  transition: transform 1s var(--spring);
   will-change: transform;
 }
 .seg.in .pill { transform: translateX(calc(100% + 4px)); }
 
 /* Dropdown kategori muncul halus saat daftar berganti */
 @keyframes ganti { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-#cat.ganti { animation: ganti .35s var(--ease); }
+#cat.ganti { animation: ganti 1s var(--ease); }
 
 /* ---------- Per kategori ---------- */
 #cats, #list { margin-top: 8px; }
@@ -196,7 +196,7 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
 .itemw {
   display: grid;
   grid-template-rows: 1fr;
-  transition: grid-template-rows .4s var(--ease), opacity .3s ease, transform .4s var(--ease);
+  transition: grid-template-rows .4s var(--ease), opacity .6s ease, transform 1s var(--ease);
 }
 .itemw > .ik { min-height: 0; overflow: hidden; }
 .item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--bd); }
@@ -216,8 +216,8 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
   to   { grid-template-rows: 1fr; opacity: 1; transform: none; }
 }
 @keyframes sorot { from { background: var(--ac2); } to { background: transparent; } }
-.itemw.baru { animation: masuk .55s var(--ease) both; }
-.itemw.baru .item { animation: sorot 1.6s ease-out; }
+.itemw.baru { animation: masuk 1s var(--ease) both; }
+.itemw.baru .item { animation: sorot 1.8s ease-out; }
 
 /* Hormati pengaturan "kurangi gerakan" */
 @media (prefers-reduced-motion: reduce) {
