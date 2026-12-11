@@ -58,12 +58,12 @@ main {
     max(16px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
-h1 { font-size: 20px; margin: 4px 0 14px; }
+h1 { font-size: 20px; margin-top: 0; text-align: center; }
 
 .card {
   background: var(--card);
   border: 1px solid var(--bd);
-  border-radius: 16px;
+  border-radius: 26px;
   padding: 14px;
   margin-bottom: 12px;
 }
