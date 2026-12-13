@@ -1,5 +1,5 @@
 // ====== ISI DUA BARIS INI dari Supabase (Project Settings → API) ======
-const SUPABASE_URL = "https://ozlzzteppdpnwscilbug.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://ozlzzteppdpnwscilbug.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GDLinjDv1cM0cu_Zo1SjfA_uS5MEYMa";
 // =====================================================================
 
