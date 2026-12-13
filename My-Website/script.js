@@ -12,7 +12,8 @@ const KAT = {
 const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const ADA_SB = /^https?:\/\//.test(SUPABASE_URL) && !SUPABASE_KEY.startsWith("ISI_") && !!window.supabase;
-const sb = ADA_SB ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+// Ambil alamat dasarnya saja, buang sisa seperti /rest/v1/ kalau ikut tertempel
+const sb = ADA_SB ? window.supabase.createClient(new URL(SUPABASE_URL.trim()).origin, SUPABASE_KEY.trim()) : null;
 
 let user = null;     // akun yang sedang masuk (null = mode lokal saja)
 let sk = KEY;        // kunci localStorage yang dipakai
@@ -344,7 +345,16 @@ function tampilApp() {
   render();
 }
 
+function infoServer() {
+  try {
+    $("dbg").textContent = "Server: " + new URL(SUPABASE_URL.trim()).host + " · v3";
+  } catch (e) {
+    $("dbg").textContent = "Alamat Supabase tidak valid · v3";
+  }
+}
+
 function tampilAuth() {
+  infoServer();
   $("app").hidden = true;
   $("auth").hidden = false;
   $("pw").value = "";
