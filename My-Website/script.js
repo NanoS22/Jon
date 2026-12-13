@@ -258,9 +258,7 @@ $("next").onclick = () => {
 
 /* ---------- Sinkronisasi Supabase ---------- */
 
-function setStat(teks) {
-  $("stat").textContent = user ? teks : "";
-}
+function setStat() {} // status sinkron tidak ditampilkan
 
 let sedang = false;
 let ulang = false;
@@ -324,7 +322,9 @@ async function sinkron() {
     if (legacy) { localStorage.removeItem(KEY); legacy = false; }
     setStat("Tersimpan di server ✓");
   } catch (e) {
-    setStat(navigator.onLine ? "Gagal sinkron, coba lagi nanti" : "Offline · akan disinkronkan nanti");
+    console.error(e);
+    const pesan = (e && e.message) ? e.message : "";
+    setStat(!navigator.onLine ? "Offline · akan disinkronkan nanti" : "Gagal sinkron" + (pesan ? ": " + pesan : ""));
   } finally {
     sedang = false;
     if (ulang) { ulang = false; sinkron(); }
@@ -345,16 +345,7 @@ function tampilApp() {
   render();
 }
 
-function infoServer() {
-  try {
-    $("dbg").textContent = "Server: " + new URL(SUPABASE_URL.trim()).host + " · v3";
-  } catch (e) {
-    $("dbg").textContent = "Alamat Supabase tidak valid · v3";
-  }
-}
-
 function tampilAuth() {
-  infoServer();
   $("app").hidden = true;
   $("auth").hidden = false;
   $("pw").value = "";
