@@ -299,7 +299,7 @@ body.pf-on main { transform: scale(.97); }
   will-change: opacity;
 }
 .pf.buka .pf-bg { opacity: 1; }
-@media (prefers-color-scheme: dark) { .pf-bg { background: rgba(0, 0, 0, .30); } }
+@media (prefers-color-scheme: dark) { .pf-bg { background: rgba(0, 0, 0, .42); } }
 
 /* Lebar kartu: ubah angka ini kalau ingin lebih sempit atau lebar */
 .pf-card {
