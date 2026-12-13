@@ -13,12 +13,14 @@
   /* Kurva gerak ala iOS */
   --ease: cubic-bezier(.32, .72, 0, 1);
   --spring: cubic-bezier(.34, 1.3, .64, 1);
+  --bounce: cubic-bezier(.34, 1.56, .64, 1); /* pantulan lebih kuat */
 }
 
 /* Pegas sungguhan di Safari/iOS 17.2+ */
 @supports (transition-timing-function: linear(0, 1)) {
   :root {
     --spring: linear(0, 0.2 4%, 0.55 9%, 0.82 15%, 0.98 22%, 1.04 29%, 1.045 34%, 1.03 41%, 1.012 50%, 1.002 62%, 1);
+    --bounce: linear(0, 0.3 4%, 0.72 9%, 1 15%, 1.09 20%, 1.1 23%, 1.07 28%, 1.02 35%, 0.99 42%, 0.995 52%, 1.001 66%, 1);
   }
 }
 
@@ -86,17 +88,17 @@ button.kecil { padding: 6px 14px; font-size: 13px; border-radius: 999px; }
     max(16px, env(safe-area-inset-left));
 }
 .auth[hidden], main[hidden] { display: none; }
-.auth .card { width: 100%; margin: 0; animation: naik .7s var(--ease) both; }
+.auth .card { width: 100%; margin: 0; animation: naik .9s var(--bounce) both; }
 .auth h1 { margin: 0 0 4px; }
 .auth .grid { margin-top: 14px; }
 .err.info { color: var(--mut); }
 
 /* ---------- Animasi masuk saat halaman dibuka ---------- */
 @keyframes naik {
-  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  from { opacity: 0; transform: translateY(40px) scale(.93); }
   to   { opacity: 1; transform: none; }
 }
-main > .top, main > .card { animation: naik .7s var(--ease) both; }
+main > .top, main > .card { animation: naik .9s var(--bounce) both; }
 main > .card:nth-of-type(1) { animation-delay: .06s; }
 main > .card:nth-of-type(2) { animation-delay: .12s; }
 main > .card:nth-of-type(3) { animation-delay: .18s; }
@@ -104,10 +106,10 @@ main > .card:nth-of-type(4) { animation-delay: .24s; }
 main > .card:nth-of-type(5) { animation-delay: .30s; }
 
 /* ---------- Geser konten saat ganti bulan ---------- */
-@keyframes dariKanan { from { opacity: 0; transform: translateX(28px); }  to { opacity: 1; transform: none; } }
-@keyframes dariKiri  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-.dari-kanan { animation: dariKanan .5s var(--ease) both; }
-.dari-kiri  { animation: dariKiri  .5s var(--ease) both; }
+@keyframes dariKanan { from { opacity: 0; transform: translateX(48px) scale(.95); }  to { opacity: 1; transform: none; } }
+@keyframes dariKiri  { from { opacity: 0; transform: translateX(-48px) scale(.95); } to { opacity: 1; transform: none; } }
+.dari-kanan { animation: dariKanan .7s var(--bounce) both; }
+.dari-kiri  { animation: dariKiri  .7s var(--bounce) both; }
 
 .nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .nav button {
@@ -131,6 +133,10 @@ main > .card:nth-of-type(5) { animation-delay: .30s; }
 .sisa.neg, .total.neg { color: var(--dg); }
 .sub { color: var(--mut); font-size: 13px; }
 .err { color: var(--dg); margin-top: 6px; }
+
+/* Angka membesar sebentar lalu memantul saat berubah */
+@keyframes pop { from { transform: scale(.88); } to { transform: none; } }
+.pop { transform-origin: left center; animation: pop .8s var(--bounce); }
 
 /* Getar halus saat input salah */
 @keyframes getar {
@@ -167,7 +173,7 @@ button {
   transition: transform .5s var(--spring), background-color .3s, border-color .3s, color .3s;
 }
 button:active {
-  transform: scale(.95);
+  transform: scale(.92);
   transition: transform .12s var(--ease), background-color .3s, border-color .3s, color .3s;
 }
 
@@ -192,17 +198,30 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
 .seg .pill {
   position: absolute; top: 4px; bottom: 4px; left: 4px;
   width: calc((100% - 12px) / 2);
-  border-radius: 12px;
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--bd), 0 2px 6px rgba(0, 0, 0, .08);
   transition: transform .6s var(--spring);
   will-change: transform;
 }
+.seg .pill::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--bd), 0 2px 6px rgba(0, 0, 0, .08);
+}
 .seg.in .pill { transform: translateX(calc(100% + 4px)); }
 
+/* Efek kenyal: kotak memanjang saat bergeser lalu memadat kembali */
+@keyframes regang {
+  0%   { transform: scale(1, 1); }
+  30%  { transform: scale(1.2, .88); }
+  62%  { transform: scale(.95, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+.seg.squish .pill::before { animation: regang .65s var(--ease); }
+
 /* Dropdown kategori muncul halus saat daftar berganti */
-@keyframes ganti { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-#cat.ganti { animation: ganti .35s var(--ease); }
+@keyframes ganti { from { opacity: 0; transform: translateY(-12px) scale(.94); } to { opacity: 1; transform: none; } }
+#cat.ganti { animation: ganti .6s var(--bounce); }
 
 /* ---------- Per kategori ---------- */
 #cats, #list { margin-top: 8px; }
@@ -210,7 +229,7 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
 .grp:first-child { margin-top: 8px; }
 .row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .bar { height: 8px; border-radius: 16px; background: var(--ac2); overflow: hidden; margin: 4px 0 10px; }
-.bar i { display: block; height: 100%; background: var(--ac); transform-origin: left; animation: tumbuh .9s var(--ease) both; animation-delay: var(--d, 0ms); }
+.bar i { display: block; height: 100%; background: var(--ac); transform-origin: left; animation: tumbuh 1s var(--bounce) both; animation-delay: var(--d, 0ms); }
 .bar.out { background: var(--dg2); }
 .bar.out i { background: var(--dg); }
 @keyframes tumbuh { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -235,12 +254,125 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
 
 /* Tambah: meluncur masuk dan disorot sebentar */
 @keyframes masuk {
-  from { grid-template-rows: 0fr; opacity: 0; transform: translateY(-12px) scale(.97); }
+  from { grid-template-rows: 0fr; opacity: 0; transform: translateY(-22px) scale(.9); }
   to   { grid-template-rows: 1fr; opacity: 1; transform: none; }
 }
 @keyframes sorot { from { background: var(--ac2); } to { background: transparent; } }
-.itemw.baru { animation: masuk .55s var(--ease) both; }
+.itemw.baru { animation: masuk .8s var(--bounce) both; }
 .itemw.baru .item { animation: sorot 1.6s ease-out; }
+
+
+/* ---------- Profil (kartu geser dari kanan) ---------- */
+.top { align-items: center; }
+
+.avatar, .avatar-btn {
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--ac2);
+  color: var(--ac);
+  font-weight: 700;
+  flex: none;
+}
+.avatar-btn { width: 44px; height: 44px; padding: 0; border: 0; font-size: 18px; }
+.avatar { width: 52px; height: 52px; font-size: 22px; }
+
+/* Isi belakang sedikit mengecil, seperti sheet iOS */
+main { transform-origin: 50% 25%; transition: transform .7s var(--spring); }
+body.pf-on { overflow: hidden; }
+body.pf-on main { transform: scale(.97); }
+
+.pf {
+  position: fixed; inset: 0; z-index: 50;
+  visibility: hidden;
+  transition: visibility 0s linear .6s;
+}
+.pf.buka { visibility: visible; transition-delay: 0s; }
+
+/* Latar buram: ketuk untuk menutup */
+.pf-bg {
+  position: absolute; inset: 0;
+  background: rgba(28, 28, 26, .22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+  opacity: 0;
+  transition: opacity .55s var(--ease);
+  will-change: opacity;
+}
+.pf.buka .pf-bg { opacity: 1; }
+@media (prefers-color-scheme: dark) { .pf-bg { background: rgba(0, 0, 0, .42); } }
+
+/* Lebar kartu: ubah angka ini kalau ingin lebih sempit atau lebar */
+.pf-card {
+  --pf-w: min(80vw, 340px);
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: var(--pf-w);
+  max-height: calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100svh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+  transform: translate3d(calc(100% + max(12px, env(safe-area-inset-right)) + 28px), 0, 0);
+  transition: transform .5s var(--ease); /* menutup: halus tanpa pantulan */
+  will-change: transform;
+}
+/* membuka (dan kembali setelah geser pendek): memantul */
+.pf.buka .pf-card { transform: translate3d(0, 0, 0); transition: transform .8s var(--spring); }
+
+/* Isi kartu muncul berurutan */
+.pi {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity .35s ease, transform .5s var(--ease);
+}
+.pf.buka .pi {
+  opacity: 1;
+  transform: none;
+  transition: opacity .4s ease, transform .8s var(--bounce);
+  transition-delay: calc(.12s + var(--i, 0) * 60ms);
+}
+
+.pf-head { display: flex; align-items: center; gap: 12px; }
+.pf-id { min-width: 0; }
+.pf-id b { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-id .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pf-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.pf-stat > div { background: var(--bg); border: 1px solid var(--bd); border-radius: 16px; padding: 10px 12px; }
+.pf-n { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.pf-list { margin-top: 12px; background: var(--bg); border: 1px solid var(--bd); border-radius: 18px; overflow: hidden; }
+.pf-row {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px;
+  border: 0; border-radius: 0;
+  background: none;
+  text-align: left;
+  transition: background-color .2s;
+}
+.pf-row:not(:first-child) { border-top: 1px solid var(--bd); }
+.pf-row:active { transform: none; background: var(--ac2); transition: background-color .08s; }
+.pf-row.out { color: var(--dg); }
+.pf-row .cv { transition: transform .6s var(--spring); color: var(--mut); }
+.pf-row[aria-expanded="true"] .cv { transform: rotate(90deg); }
+
+/* Form ganti kata sandi: membuka dengan halus */
+.pf-ex { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease); }
+.pf-ex.buka { grid-template-rows: 1fr; }
+.pf-ex-in { min-height: 0; overflow: hidden; }
+.pf-ex:not(.buka) .pf-ex-in { visibility: hidden; transition: visibility 0s linear .45s; }
+.pf-ex-pad { display: flex; gap: 8px; padding: 0 14px 14px; }
+.pf-ex-pad input { flex: 1; min-width: 0; }
+
+#pfMsg:empty { display: none; }
 
 /* Hormati pengaturan "kurangi gerakan" */
 @media (prefers-reduced-motion: reduce) {

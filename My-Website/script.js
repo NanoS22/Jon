@@ -63,6 +63,7 @@ function angka(el, ke) {
   const dari = el._cur ?? 0;
   cancelAnimationFrame(el._raf);
   el._cur = ke;
+  if (dari !== ke && !REDUCE) putar(el, "pop", ["pop"]);
   if (REDUCE || dari === ke) { el.textContent = rp(ke); return; }
   const t0 = performance.now();
   const dur = 700;
@@ -90,10 +91,12 @@ function setTanggal() {
 }
 
 function setJenis(j) {
+  const ubah = j !== jenis;
   jenis = j;
   $("t-out").classList.toggle("on", j === "out");
   $("t-in").classList.toggle("on", j === "in");
   $("seg").classList.toggle("in", j === "in");
+  if (ubah) putar($("seg"), "squish", ["squish"]); // efek kenyal kotak penanda
   $("add").classList.toggle("out", j === "out");
   $("cat").innerHTML = KAT[j].map((k) => `<option>${k}</option>`).join("");
   $("add").textContent = j === "in" ? "Tambah pemasukan" : "Tambah pengeluaran";
@@ -339,13 +342,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) sink
 function tampilApp() {
   $("auth").hidden = true;
   $("app").hidden = false;
-  $("keluar").hidden = !user;
+  setAvatar();
   setJenis(jenis);
   setTanggal();
   render();
 }
 
 function tampilAuth() {
+  tutupProfil(true);
   $("app").hidden = true;
   $("auth").hidden = false;
   $("pw").value = "";
@@ -379,6 +383,7 @@ function terjemah(m) {
   if (/invalid login/i.test(m)) return "Email atau kata sandi salah.";
   if (/already registered/i.test(m)) return "Email sudah terdaftar, silakan masuk.";
   if (/password/i.test(m) && /6/.test(m)) return "Kata sandi minimal 6 karakter.";
+  if (/different from the old/i.test(m)) return "Kata sandi baru harus berbeda dari yang lama.";
   if (/rate limit/i.test(m)) return "Terlalu banyak percobaan, tunggu sebentar.";
   if (/fetch|network/i.test(m)) return "Tidak ada koneksi internet.";
   return m;
@@ -411,8 +416,183 @@ $("masuk").onclick = () => aksiAuth(false);
 $("daftar").onclick = () => aksiAuth(true);
 $("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") aksiAuth(false); });
 
-$("keluar").onclick = async () => {
+
+/* ---------- Profil ---------- */
+
+const IKON_ORANG = '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+
+const pfEl = $("pf");
+const pfCard = $("pfCard");
+const pfBg = $("pfBg");
+let pfBuka = false;
+let drag = null;
+
+function setAvatar() {
+  const isi = user && user.email ? esc(user.email.trim()[0].toUpperCase()) : IKON_ORANG;
+  $("pfInit").innerHTML = isi;
+  $("pfAv").innerHTML = isi;
+}
+
+function pesanProfil(teks, info) {
+  $("pfMsg").textContent = teks;
+  $("pfMsg").classList.toggle("info", !!info);
+  if (teks && !info) putar($("pfMsg"), "getar", ["getar"]);
+}
+
+function isiProfil() {
+  setAvatar();
+  const email = user && user.email ? user.email : "";
+  $("pfNama").textContent = user ? email.split("@")[0] : "Tamu";
+  $("pfEmail").textContent = user ? email : "Mode lokal · data hanya di HP ini";
+  $("pfTrx").textContent = data.length.toLocaleString("id-ID");
+  $("pfBln").textContent = new Set(data.map((d) => d.date.slice(0, 7))).size;
+  $("pfAkun").hidden = !user;
+  pesanProfil("");
+}
+
+function bukaProfil() {
+  if (pfBuka) return;
+  pfBuka = true;
+  isiProfil();
+  pfCard.style.transform = "";
+  pfBg.style.opacity = "";
+  pfEl.classList.add("buka");
+  pfEl.setAttribute("aria-hidden", "false");
+  document.body.classList.add("pf-on");
+  $("pfBtn").setAttribute("aria-expanded", "true");
+}
+
+function tutupProfil(cepat) {
+  if (!pfBuka) return;
+  pfBuka = false;
+  if (cepat) { pfCard.style.transition = "none"; pfBg.style.transition = "none"; }
+  pfCard.style.transform = "";
+  pfBg.style.opacity = "";
+  pfEl.classList.remove("buka");
+  pfEl.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("pf-on");
+  $("pfBtn").setAttribute("aria-expanded", "false");
+  $("pfEx").classList.remove("buka");
+  $("pfSandi").setAttribute("aria-expanded", "false");
+  $("pfPw").value = "";
+  if (cepat) {
+    void pfCard.offsetWidth;
+    pfCard.style.transition = "";
+    pfBg.style.transition = "";
+  }
+}
+
+$("pfBtn").onclick = bukaProfil;
+pfBg.addEventListener("click", () => tutupProfil());
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") tutupProfil(); });
+
+// Cegah halaman belakang ikut bergulir saat profil terbuka
+pfEl.addEventListener("touchmove", (e) => {
+  if (!pfCard.contains(e.target)) e.preventDefault();
+}, { passive: false });
+
+// Geser ke kanan untuk menutup (kartu mengikuti jari)
+pfCard.addEventListener("pointerdown", (e) => {
+  if (!pfBuka || (e.pointerType === "mouse" && e.button !== 0)) return;
+  if (e.target.closest("input, textarea, select")) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: e.timeStamp, dx: 0, v: 0, aktif: false };
+});
+
+pfCard.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (!drag.aktif) {
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      drag.aktif = true;
+      try { pfCard.setPointerCapture(e.pointerId); } catch (err) {}
+      pfCard.style.transition = "none";
+      pfBg.style.transition = "none";
+    } else if (Math.abs(dy) > 10) {
+      drag = null; // gerakan vertikal = menggulir isi kartu
+      return;
+    } else {
+      return;
+    }
+  }
+  const w = pfCard.offsetWidth;
+  const geser = dx > 0 ? dx : dx / 6; // ke kiri terasa berat
+  pfCard.style.transform = `translate3d(${geser}px, 0, 0)`;
+  pfBg.style.opacity = String(Math.max(0, 1 - Math.max(0, dx) / (w * 1.3)));
+  drag.v = (e.clientX - drag.lx) / Math.max(1, e.timeStamp - drag.lt);
+  drag.lx = e.clientX;
+  drag.lt = e.timeStamp;
+  drag.dx = dx;
+});
+
+function akhirDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag;
+  drag = null;
+  if (!d.aktif) return;
+  pfCard.style.transition = "";
+  pfBg.style.transition = "";
+  // Jari sempat berhenti sebelum dilepas = bukan lemparan
+  const v = e && e.timeStamp - d.lt > 100 ? 0 : d.v;
+  if (d.dx > pfCard.offsetWidth * 0.33 || (v > 0.5 && d.dx > 24)) {
+    tutupProfil();
+  } else {
+    pfCard.style.transform = ""; // kembali ke posisi semula
+    pfBg.style.opacity = "";
+  }
+}
+pfCard.addEventListener("pointerup", akhirDrag);
+pfCard.addEventListener("pointercancel", akhirDrag);
+
+// Ganti kata sandi
+$("pfSandi").onclick = () => {
+  const buka = !$("pfEx").classList.contains("buka");
+  $("pfEx").classList.toggle("buka", buka);
+  $("pfSandi").setAttribute("aria-expanded", String(buka));
+  pesanProfil("");
+};
+
+$("pfSimpanPw").onclick = async () => {
+  const pw = $("pfPw").value;
+  if (pw.length < 6) { pesanProfil("Kata sandi minimal 6 karakter."); return; }
+  $("pfSimpanPw").disabled = true;
+  try {
+    const { error } = await sb.auth.updateUser({ password: pw });
+    if (error) { pesanProfil(terjemah(error.message)); return; }
+    $("pfPw").value = "";
+    $("pfEx").classList.remove("buka");
+    $("pfSandi").setAttribute("aria-expanded", "false");
+    pesanProfil("Kata sandi berhasil diganti ✓", true);
+  } catch (e) {
+    pesanProfil("Tidak ada koneksi internet.");
+  } finally {
+    $("pfSimpanPw").disabled = false;
+  }
+};
+
+// Ekspor data ke file CSV
+$("pfEkspor").onclick = () => {
+  if (!data.length) { pesanProfil("Belum ada data untuk diekspor."); return; }
+  const baris = [["Tanggal", "Jenis", "Kategori", "Nominal", "Keterangan"]];
+  [...data]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
+    .forEach((d) => baris.push([d.date, d.type === "in" ? "Pemasukan" : "Pengeluaran", d.cat, d.amt, d.note || ""]));
+  const csv = "\ufeff" + baris.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "catatan-keuangan-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  pesanProfil("Data diekspor ✓", true);
+};
+
+// Keluar dari akun
+$("pfKeluar").onclick = async () => {
   if (!confirm("Keluar dari akun? Data tetap aman di server.")) return;
+  tutupProfil(true);
   try { await sb.auth.signOut(); } catch (e) {}
   user = null;
   sk = KEY;

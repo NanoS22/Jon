@@ -27,7 +27,7 @@
     <div>
       <h1>Catatan Keuangan</h1>
     </div>
-    <button class="kecil" id="keluar" hidden>Keluar</button>
+    <button class="avatar-btn" id="pfBtn" aria-label="Buka profil" aria-expanded="false"><span id="pfInit"></span></button>
   </header>
 
   <div class="card">
@@ -76,6 +76,43 @@
     <div id="list"></div>
   </div>
 </main>
+<div id="pf" class="pf" aria-hidden="true">
+  <div class="pf-bg" id="pfBg"></div>
+  <aside class="pf-card" id="pfCard" role="dialog" aria-modal="true" aria-label="Profil">
+    <div class="pf-head pi" style="--i:0">
+      <div class="avatar" id="pfAv"></div>
+      <div class="pf-id">
+        <b id="pfNama"></b>
+        <div class="sub" id="pfEmail"></div>
+      </div>
+    </div>
+
+    <div class="pf-stat pi" style="--i:1">
+      <div><div class="pf-n" id="pfTrx">0</div><div class="sub">Transaksi</div></div>
+      <div><div class="pf-n" id="pfBln">0</div><div class="sub">Bulan tercatat</div></div>
+    </div>
+
+    <div class="pf-list pi" style="--i:2">
+      <button class="pf-row" id="pfEkspor"><span>Ekspor data (CSV)</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+    </div>
+
+    <div class="pf-list pi" id="pfAkun" style="--i:3">
+      <button class="pf-row" id="pfSandi" aria-expanded="false"><span>Ganti kata sandi</span><svg class="cv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="pf-ex" id="pfEx">
+        <div class="pf-ex-in">
+          <div class="pf-ex-pad">
+            <input id="pfPw" type="password" placeholder="Kata sandi baru" autocomplete="new-password">
+            <button class="pri" id="pfSimpanPw">Simpan</button>
+          </div>
+        </div>
+      </div>
+      <button class="pf-row out" id="pfKeluar"><span>Keluar</span></button>
+    </div>
+
+    <div class="sub err pi" id="pfMsg" style="--i:4"></div>
+  </aside>
+</div>
+
 <script src="script.js"></script>
 </body>
 </html>
