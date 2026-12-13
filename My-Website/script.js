@@ -1,4 +1,9 @@
-const KEY = "pengeluaran-v1"; // kunci tetap sama agar data lama tetap terbaca
+// ====== ISI DUA BARIS INI dari Supabase (Project Settings → API) ======
+const SUPABASE_URL = "https://ozlzzteppdpnwscilbug.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_GDLinjDv1cM0cu_Zo1SjfA_uS5MEYMa";
+// =====================================================================
+
+const KEY = "pengeluaran-v1"; // kunci data lama (sebelum ada akun)
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const KAT = {
   out: ["Makan", "Transportasi", "Belanja", "Tagihan", "Hiburan", "Kesehatan", "Lainnya"],
@@ -6,19 +11,37 @@ const KAT = {
 };
 const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Muat data dari localStorage
-let data = [];
-try {
-  data = JSON.parse(localStorage.getItem(KEY) || "[]");
-  if (!Array.isArray(data)) data = [];
-} catch (e) {
-  data = [];
-}
-// Data lama belum punya jenis → dianggap pengeluaran
-data.forEach((d) => { if (d.type !== "in") d.type = "out"; });
+const ADA_SB = /^https?:\/\//.test(SUPABASE_URL) && !SUPABASE_KEY.startsWith("ISI_") && !!window.supabase;
+const sb = ADA_SB ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
+let user = null;     // akun yang sedang masuk (null = mode lokal saja)
+let sk = KEY;        // kunci localStorage yang dipakai
+let delQ = [];       // id yang menunggu dihapus di server
+let legacy = false;  // ada data lama yang belum dipindah ke akun
+let data = [];
+
+function muat(key) {
+  try {
+    const a = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch (e) {
+    return [];
+  }
+}
+function normalisasi() {
+  data.forEach((d) => {
+    d.type = d.type === "in" ? "in" : "out"; // data lama = pengeluaran
+    d.id = Number(d.id);
+    d.amt = Number(d.amt);
+    d.note = d.note || "";
+    d.sync = d.sync === true;
+  });
+}
 function simpan() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  try { localStorage.setItem(sk, JSON.stringify(data)); } catch (e) {}
+}
+function simpanDel() {
+  try { localStorage.setItem(sk + ":del", JSON.stringify(delQ)); } catch (e) {}
 }
 
 const $ = (id) => document.getElementById(id);
@@ -176,8 +199,10 @@ $("add").onclick = () => {
     cat: $("cat").value,
     amt,
     note: $("note").value.trim(),
+    sync: false,
   });
   simpan();
+  sinkron();
 
   $("amt").value = "";
   $("note").value = "";
@@ -209,8 +234,10 @@ $("list").onclick = (e) => {
   baris.classList.add("hapus");
   setTimeout(() => {
     data = data.filter((d) => d.id !== id);
+    if (user && item && item.sync) { delQ.push(id); simpanDel(); }
     simpan();
     render();
+    sinkron();
   }, REDUCE ? 0 : 380);
 };
 
@@ -228,6 +255,181 @@ $("next").onclick = () => {
   render("dari-kanan");
 };
 
-setJenis("out");
-setTanggal();
-render();
+/* ---------- Sinkronisasi Supabase ---------- */
+
+function setStat(teks) {
+  $("stat").textContent = user ? teks : "";
+}
+
+let sedang = false;
+let ulang = false;
+
+async function sinkron() {
+  if (!sb || !user) return;
+  if (sedang) { ulang = true; return; }
+  sedang = true;
+  setStat("Menyinkronkan…");
+  try {
+    if (!navigator.onLine) throw new Error("offline");
+
+    // 1. Hapus di server apa yang dihapus di HP
+    if (delQ.length) {
+      const { error } = await sb.from("transaksi").delete().in("id", delQ);
+      if (error) throw error;
+      delQ = [];
+      simpanDel();
+    }
+
+    // 2. Unggah yang baru
+    const baru = data.filter((d) => !d.sync);
+    if (baru.length) {
+      const rows = baru.map((d) => ({
+        id: d.id, user_id: user.id, type: d.type, date: d.date,
+        cat: d.cat, amt: d.amt, note: d.note || "",
+      }));
+      const { error } = await sb.from("transaksi").upsert(rows, { onConflict: "id" });
+      if (error) throw error;
+      baru.forEach((d) => (d.sync = true));
+    }
+
+    // 3. Unduh semua dari server
+    const remote = [];
+    for (let dari = 0; ; dari += 1000) {
+      const { data: rows, error } = await sb
+        .from("transaksi")
+        .select("id,type,date,cat,amt,note")
+        .order("id")
+        .range(dari, dari + 999);
+      if (error) throw error;
+      remote.push(...rows);
+      if (rows.length < 1000) break;
+    }
+
+    // 4. Gabungkan: server + yang belum terunggah di HP
+    const sebelum = data.map((d) => d.id + ":" + d.amt + ":" + d.date).sort().join("|");
+    const peta = new Map();
+    remote.forEach((r) => {
+      const id = Number(r.id);
+      if (delQ.includes(id)) return;
+      peta.set(id, { id, type: r.type, date: r.date, cat: r.cat, amt: Number(r.amt), note: r.note || "", sync: true });
+    });
+    data.forEach((d) => { if (!d.sync && !peta.has(d.id)) peta.set(d.id, d); });
+    data = [...peta.values()];
+    simpan();
+
+    const sesudah = data.map((d) => d.id + ":" + d.amt + ":" + d.date).sort().join("|");
+    if (sebelum !== sesudah) render();
+
+    if (legacy) { localStorage.removeItem(KEY); legacy = false; }
+    setStat("Tersimpan di server ✓");
+  } catch (e) {
+    setStat(navigator.onLine ? "Gagal sinkron, coba lagi nanti" : "Offline · akan disinkronkan nanti");
+  } finally {
+    sedang = false;
+    if (ulang) { ulang = false; sinkron(); }
+  }
+}
+
+window.addEventListener("online", sinkron);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sinkron(); });
+
+/* ---------- Login ---------- */
+
+function tampilApp() {
+  $("auth").hidden = true;
+  $("app").hidden = false;
+  $("keluar").hidden = !user;
+  setJenis(jenis);
+  setTanggal();
+  render();
+}
+
+function tampilAuth() {
+  $("app").hidden = true;
+  $("auth").hidden = false;
+  $("pw").value = "";
+}
+
+function masuk(u) {
+  user = u;
+  sk = KEY + ":" + u.id;
+  data = muat(sk);
+  try { delQ = JSON.parse(localStorage.getItem(sk + ":del") || "[]"); } catch (e) { delQ = []; }
+
+  // Data lama (sebelum ada akun) ikut dipindahkan dan diunggah
+  const lama = muat(KEY);
+  legacy = lama.length > 0;
+  const ada = new Set(data.map((d) => Number(d.id)));
+  lama.forEach((d) => { if (!ada.has(Number(d.id))) data.push({ ...d, sync: false }); });
+
+  normalisasi();
+  simpan();
+  tampilApp();
+  sinkron();
+}
+
+function galatAuth(teks, info) {
+  $("aerr").textContent = teks;
+  $("aerr").classList.toggle("info", !!info);
+  if (teks && !info) putar($("aerr"), "getar", ["getar"]);
+}
+
+function terjemah(m) {
+  if (/invalid login/i.test(m)) return "Email atau kata sandi salah.";
+  if (/already registered/i.test(m)) return "Email sudah terdaftar, silakan masuk.";
+  if (/password/i.test(m) && /6/.test(m)) return "Kata sandi minimal 6 karakter.";
+  if (/rate limit/i.test(m)) return "Terlalu banyak percobaan, tunggu sebentar.";
+  if (/fetch|network/i.test(m)) return "Tidak ada koneksi internet.";
+  return m;
+}
+
+async function aksiAuth(daftar) {
+  const email = $("em").value.trim();
+  const pw = $("pw").value;
+  if (!email || pw.length < 6) {
+    galatAuth("Isi email dan kata sandi (minimal 6 karakter).");
+    return;
+  }
+  galatAuth("");
+  $("masuk").disabled = $("daftar").disabled = true;
+  try {
+    const { data: d, error } = daftar
+      ? await sb.auth.signUp({ email, password: pw })
+      : await sb.auth.signInWithPassword({ email, password: pw });
+    if (error) { galatAuth(terjemah(error.message)); return; }
+    if (!d.session) { galatAuth("Cek email Anda untuk konfirmasi, lalu masuk.", true); return; }
+    masuk(d.user);
+  } catch (e) {
+    galatAuth("Tidak ada koneksi internet.");
+  } finally {
+    $("masuk").disabled = $("daftar").disabled = false;
+  }
+}
+
+$("masuk").onclick = () => aksiAuth(false);
+$("daftar").onclick = () => aksiAuth(true);
+$("pw").addEventListener("keydown", (e) => { if (e.key === "Enter") aksiAuth(false); });
+
+$("keluar").onclick = async () => {
+  if (!confirm("Keluar dari akun? Data tetap aman di server.")) return;
+  try { await sb.auth.signOut(); } catch (e) {}
+  user = null;
+  sk = KEY;
+  data = [];
+  delQ = [];
+  tampilAuth();
+};
+
+/* ---------- Mulai ---------- */
+
+if (!sb) {
+  // Supabase belum diisi: jalan seperti biasa, data hanya di HP ini
+  data = muat(KEY);
+  normalisasi();
+  tampilApp();
+} else {
+  sb.auth.getSession().then(({ data: { session } }) => {
+    if (session) masuk(session.user);
+    else tampilAuth();
+  }).catch(tampilAuth);
+}
