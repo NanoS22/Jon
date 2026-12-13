@@ -68,6 +68,7 @@ h1 { font-size: 20px; margin: 4px 0 2px; }
   border-radius: 16px;
   padding: 14px;
   margin-bottom: 12px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* ---------- Header & login ---------- */
@@ -118,6 +119,7 @@ main > .card:nth-of-type(5) { animation-delay: .30s; }
   border-radius: 50%;
   display: grid; place-items: center;
   line-height: 0;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.3);
 }
 .nav b { font-size: 17px; }
 
@@ -159,8 +161,9 @@ input, select, button {
   padding: 10px;
   min-width: 0;
   touch-action: manipulation;
+  
 }
-input, select { transition: border-color .25s, box-shadow .25s; }
+input, select { transition: border-color .25s, box-shadow .25s; box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); }
 input:focus, select:focus {
   outline: none;
   border-color: var(--ac);
@@ -177,11 +180,13 @@ button:active {
   transition: transform .12s var(--ease), background-color .3s, border-color .3s, color .3s;
 }
 
-button.pri { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 600; }
+button.pri { background: var(--ac); color: #fff; border-color: var(--ac); font-weight: 600;  }
 button.pri.out { background: var(--dg); border-color: var(--dg); }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.full { grid-column: 1 / -1; }
+.full { grid-column: 1 / -1; 
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+}
 
 /* ---------- Pemasukan & pengeluaran ---------- */
 .split { display: flex; gap: 24px; margin: 10px 0 8px; }
@@ -189,7 +194,7 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
 .split .out { color: var(--dg); font-weight: 600; }
 .split .in, .split .out { font-variant-numeric: tabular-nums; }
 
-.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--bd); border-radius: 16px; background: var(--bg); }
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--bd); border-radius: 16px; background: var(--bg); box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); }
 .seg button { position: relative; z-index: 1; border: 0; background: none; color: var(--mut); font-weight: 600; }
 .seg #t-out.on { color: var(--dg); }
 .seg #t-in.on { color: var(--ac); }
@@ -272,6 +277,7 @@ button.pri.out { background: var(--dg); border-color: var(--dg); }
   color: var(--ac);
   font-weight: 700;
   flex: none;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
 }
 .avatar-btn { width: 44px; height: 44px; padding: 0; border: 0; font-size: 18px; }
 .avatar { width: 52px; height: 52px; font-size: 22px; }
@@ -345,10 +351,11 @@ body.pf-on main { transform: scale(.97); }
 .pf-id .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .pf-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-.pf-stat > div { background: var(--bg); border: 1px solid var(--bd); border-radius: 16px; padding: 10px 12px; }
+.pf-stat > div { background: var(--bg); border: 1px solid var(--bd); border-radius: 16px; padding: 10px 12px; box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); }
 .pf-n { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.pf-list { margin-top: 12px; background: var(--bg); border: 1px solid var(--bd); border-radius: 18px; overflow: hidden; }
+.pf-list { margin-top: 12px; background: var(--bg); border: 1px solid var(--bd); border-radius: 18px; overflow: hidden;
+box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3); }
 .pf-row {
   width: 100%;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
