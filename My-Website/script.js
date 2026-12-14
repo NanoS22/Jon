@@ -427,8 +427,24 @@ const pfBg = $("pfBg");
 let pfBuka = false;
 let drag = null;
 
+function namaMeta() {
+  const n = user && user.user_metadata && typeof user.user_metadata.full_name === "string" ? user.user_metadata.full_name.trim() : "";
+  return n;
+}
+function fotoMeta() {
+  return user && user.user_metadata && typeof user.user_metadata.avatar === "string" ? user.user_metadata.avatar : "";
+}
+function namaTampil() {
+  return namaMeta() || (user && user.email ? user.email.split("@")[0] : "Tamu");
+}
+function isiAvatar() {
+  const foto = fotoMeta();
+  if (foto) return `<img src="${foto}" alt="">`;
+  const inisial = (namaTampil()[0] || "?").toUpperCase();
+  return user ? esc(inisial) : IKON_ORANG;
+}
 function setAvatar() {
-  const isi = user && user.email ? esc(user.email.trim()[0].toUpperCase()) : IKON_ORANG;
+  const isi = isiAvatar();
   $("pfInit").innerHTML = isi;
   $("pfAv").innerHTML = isi;
 }
@@ -442,8 +458,10 @@ function pesanProfil(teks, info) {
 function isiProfil() {
   setAvatar();
   const email = user && user.email ? user.email : "";
-  $("pfNama").textContent = user ? email.split("@")[0] : "Tamu";
+  $("pfNama").textContent = namaTampil();
   $("pfEmail").textContent = user ? email : "Mode lokal · data hanya di HP ini";
+  $("pfNamaInput").value = namaMeta();
+  $("pfAvBtn").hidden = !user;
   $("pfTrx").textContent = data.length.toLocaleString("id-ID");
   $("pfBln").textContent = new Set(data.map((d) => d.date.slice(0, 7))).size;
   $("pfAkun").hidden = !user;
@@ -475,6 +493,8 @@ function tutupProfil(cepat) {
   $("pfEx").classList.remove("buka");
   $("pfSandi").setAttribute("aria-expanded", "false");
   $("pfPw").value = "";
+  $("pfNamaEx").classList.remove("buka");
+  $("pfUbahNama").setAttribute("aria-expanded", "false");
   if (cepat) {
     void pfCard.offsetWidth;
     pfCard.style.transition = "";
@@ -569,6 +589,70 @@ $("pfSimpanPw").onclick = async () => {
     $("pfSimpanPw").disabled = false;
   }
 };
+
+// Ubah nama tampilan
+$("pfUbahNama").onclick = () => {
+  const buka = !$("pfNamaEx").classList.contains("buka");
+  $("pfNamaEx").classList.toggle("buka", buka);
+  $("pfUbahNama").setAttribute("aria-expanded", String(buka));
+  pesanProfil("");
+};
+
+$("pfSimpanNama").onclick = async () => {
+  const nama = $("pfNamaInput").value.trim();
+  $("pfSimpanNama").disabled = true;
+  try {
+    const { data: d, error } = await sb.auth.updateUser({ data: { ...(user.user_metadata || {}), full_name: nama } });
+    if (error) { pesanProfil(terjemah(error.message)); return; }
+    user = d.user;
+    isiProfil();
+    $("pfNamaEx").classList.remove("buka");
+    $("pfUbahNama").setAttribute("aria-expanded", "false");
+    pesanProfil("Nama berhasil disimpan ✓", true);
+  } catch (e) {
+    pesanProfil("Tidak ada koneksi internet.");
+  } finally {
+    $("pfSimpanNama").disabled = false;
+  }
+};
+
+// Ubah foto profil: diperkecil dulu di HP sebelum dikirim ke server
+function perkecilFoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const S = 200;
+      const sisi = Math.min(img.width, img.height);
+      const cv = document.createElement("canvas");
+      cv.width = S; cv.height = S;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(img, (img.width - sisi) / 2, (img.height - sisi) / 2, sisi, sisi, 0, 0, S, S);
+      resolve(cv.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => reject(new Error("Gagal membaca gambar"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+$("pfAvBtn").onclick = () => $("pfFile").click();
+
+$("pfFile").addEventListener("change", async () => {
+  const file = $("pfFile").files && $("pfFile").files[0];
+  $("pfFile").value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { pesanProfil("Pilih file gambar."); return; }
+  pesanProfil("Mengunggah foto…", true);
+  try {
+    const foto = await perkecilFoto(file);
+    const { data: d, error } = await sb.auth.updateUser({ data: { ...(user.user_metadata || {}), avatar: foto } });
+    if (error) { pesanProfil(terjemah(error.message)); return; }
+    user = d.user;
+    setAvatar();
+    pesanProfil("Foto profil diperbarui ✓", true);
+  } catch (e) {
+    pesanProfil("Gagal mengubah foto, coba foto lain.");
+  }
+});
 
 // Ekspor data ke file CSV
 $("pfEkspor").onclick = () => {
