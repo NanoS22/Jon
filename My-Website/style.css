@@ -53,7 +53,6 @@ html {
 body {
   margin: 0;
   min-height: 100%;
-  min-height: 100svh;
   background: var(--bg);
   color: var(--tx);
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
