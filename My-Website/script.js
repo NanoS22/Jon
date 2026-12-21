@@ -698,3 +698,154 @@ if (!sb) {
     else tampilAuth();
   }).catch(tampilAuth);
 }
+
+
+const currentDisplay = document.getElementById("current");
+const previousDisplay = document.getElementById("previous");
+
+let current = "0";
+let previous = null;
+let operator = null;
+let resetNext = false;
+
+function updateDisplay() {
+    currentDisplay.textContent = current;
+}
+
+function inputNumber(number) {
+    if (current === "Error") clearAll();
+
+    if (resetNext) {
+        current = number;
+        resetNext = false;
+    } else {
+        current = current === "0"
+            ? number
+            : current + number;
+    }
+
+    updateDisplay();
+}
+
+function inputDecimal() {
+    if (resetNext) {
+        current = "0";
+        resetNext = false;
+    }
+
+    if (!current.includes(".")) {
+        current += ".";
+    }
+
+    updateDisplay();
+}
+
+function chooseOperator(op) {
+    if (current === "Error") return;
+
+    if (operator && !resetNext) {
+        calculate();
+    }
+
+    previous = current;
+    operator = op;
+    resetNext = true;
+
+    previousDisplay.textContent = previous + " " + op;
+}
+
+function calculate() {
+    if (operator === null || previous === null) return;
+
+    const a = Number(previous);
+    const b = Number(current);
+    let result;
+
+    switch (operator) {
+        case "+":
+            result = a + b;
+            break;
+        case "-":
+            result = a - b;
+            break;
+        case "*":
+            result = a * b;
+            break;
+        case "/":
+            result = b === 0 ? "Error" : a / b;
+            break;
+    }
+
+    current = result === "Error"
+        ? "Error"
+        : String(Number(result.toPrecision(12)));
+
+    previous = null;
+    operator = null;
+    resetNext = true;
+
+    previousDisplay.textContent = "";
+    updateDisplay();
+}
+
+function clearAll() {
+    current = "0";
+    previous = null;
+    operator = null;
+    resetNext = false;
+
+    previousDisplay.textContent = "";
+    updateDisplay();
+}
+
+function deleteNumber() {
+    if (current === "Error" || resetNext) {
+        current = "0";
+        resetNext = false;
+    } else {
+        current = current.length > 1
+            ? current.slice(0, -1)
+            : "0";
+    }
+
+    updateDisplay();
+}
+
+function percent() {
+    if (current === "Error") return;
+
+    current = String(Number(current) / 100);
+    updateDisplay();
+}
+
+// Event tombol kalkulator
+document.querySelector(".buttons").addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.number !== undefined) {
+        inputNumber(button.dataset.number);
+    }
+
+    if (button.dataset.operator) {
+        chooseOperator(button.dataset.operator);
+    }
+
+    switch (button.dataset.action) {
+        case "clear":
+            clearAll();
+            break;
+        case "delete":
+            deleteNumber();
+            break;
+        case "decimal":
+            inputDecimal();
+            break;
+        case "percent":
+            percent();
+            break;
+        case "equals":
+            calculate();
+            break;
+    }
+});
